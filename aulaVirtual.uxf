@@ -1,0 +1,86 @@
+<diagram program="umletino" version="15.1"><zoom_level>6</zoom_level><element><id>UMLClass</id><coordinates><x>750</x><y>54</y><w>144</w><h>114</h></coordinates><panel_attributes>Carrera
+--
+_- contadorId: int = 0_
+- id: int
+- nombre : String
+--
++ Carrera(String)
++ agregarMateria(Materia): void
++ quitarMateria(Materia): void
++ tieneMateria(Materia): boolean
++ getMaterias(): ArrayList&lt;Materia&gt;
+</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>654</x><y>96</y><w>108</w><h>30</h></coordinates><panel_attributes>- carreras 
+lt=&lt;-
+m1=1..n</panel_attributes><additional_attributes>160;20;11;20</additional_attributes></element><element><id>UMLClass</id><coordinates><x>756</x><y>606</y><w>126</w><h>114</h></coordinates><panel_attributes>Materia
+--
+_- contadorId: int = 0_
+- id: int
+- nombre: String
+- cargaHoraria: int
+--
++ Materia(String, int)
+</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>810</x><y>162</y><w>54</w><h>456</h></coordinates><panel_attributes>- materias
+lt=&lt;-
+m1=1..n</panel_attributes><additional_attributes>10;740;10;10</additional_attributes></element><element><id>UMLClass</id><coordinates><x>486</x><y>600</y><w>168</w><h>114</h></coordinates><panel_attributes>Comision
+--
+_- contadorID: int = 0_
+- id: int
+- codigo: String
+- año: int
+- cuatrimestre: int
+- cupoMaximo: int
+--
++ Comision(String, int, int,Turno, int, Materia)
++ getMateria(): Materia
++ hayCupoDisponible(): boolean</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>648</x><y>624</y><w>120</w><h>30</h></coordinates><panel_attributes>- materia
+lt=&lt;-
+m1=1</panel_attributes><additional_attributes>180;20;10;20</additional_attributes></element><element><id>UMLClass</id><coordinates><x>480</x><y>348</y><w>186</w><h>114</h></coordinates><panel_attributes>Inscripcion
+--
+_- contadorID: int = 0_
+- id: int
+- fechaInscripcion: LocalDate
+- notaFinal: double 
+--
++ Inscripcion(Comision)  
++ darDeBaja(): void}
++ estaAprobada(): boolean
++ estaActiva(): boolean</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>552</x><y>456</y><w>54</w><h>156</h></coordinates><panel_attributes>- comision
+lt=&lt;-
+m1=1</panel_attributes><additional_attributes>10;240;11;10</additional_attributes></element><element><id>UMLClass</id><coordinates><x>282</x><y>594</y><w>126</w><h>114</h></coordinates><panel_attributes>enum
+&lt;&lt;Turno&gt;&gt;
+--
+_MAÑANA_
+_TARDE_
+_NOCHE_</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>402</x><y>642</y><w>96</w><h>30</h></coordinates><panel_attributes>- turno
+lt=&lt;-
+m1=1</panel_attributes><additional_attributes>10;20;141;20</additional_attributes></element><element><id>UMLClass</id><coordinates><x>276</x><y>348</y><w>126</w><h>114</h></coordinates><panel_attributes>enum
+&lt;&lt;EstadoInscripcion&gt;&gt;
+--
+_ACTIVA_
+_REGULAR_
+_APROBADA_
+_LIBRE_
+_BAJA_</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>396</x><y>396</y><w>96</w><h>30</h></coordinates><panel_attributes>- estado
+lt=&lt;-
+m1=1</panel_attributes><additional_attributes>10;20;141;20</additional_attributes></element><element><id>UMLClass</id><coordinates><x>480</x><y>60</y><w>180</w><h>210</h></coordinates><panel_attributes>Alumno
+--
+_- contadorID: int = 0_
+- id: int
+- nombre: String
+- apellido: String
+- email: String
+- activo: boolean
+- dni: String
+--
++ Alumno(String,String,String,String)
++ toggleActivo(): void
++ isActivo(): boolean
++ getNombreCompleto(): String
++ agregarCarrera(Carrera):void
++ getCarreras(): ArrayList&lt;Carrera&gt;
++ Inscribirse(Comision): Inscripcion
++ darseDeBaja(Comision): void
++ getMateriasEnCurso(): ArrayList&lt;Inscripcion&gt;
++ getHistorialAcademico(): ArrayList&lt;Inscripcion&gt;</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>552</x><y>264</y><w>66</w><h>96</h></coordinates><panel_attributes>- inscripciones
+lt=&lt;-
+m1=0..n</panel_attributes><additional_attributes>10;140;11;10</additional_attributes></element></diagram>
