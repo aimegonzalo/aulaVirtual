@@ -1,0 +1,23 @@
+# Dependencias (se reinstalan con npm install)
+node_modules/
+
+# Archivos compilados de producción (se generan con npm run build)
+dist/
+dist-ssr/
+
+# Caché de TypeScript
+*.tsbuildinfo
+
+# Variables de entorno locales (para cuando conectemos el backend)
+.env
+.env.local
+.env.*.local
+
+# Logs de npm / Vite
+logs/
+*.log
+npm-debug.log*
+
+# Archivos temporales del sistema operativo
+.DS_Store
+Thumbs.db
