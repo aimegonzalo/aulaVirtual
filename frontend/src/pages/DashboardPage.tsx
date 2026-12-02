@@ -1,5 +1,12 @@
 import { Award, BookOpen, Clock, GraduationCap, IdCard, Mail } from 'lucide-react';
 import type { Alumno, EstadoInscripcion, Turno } from '../types/domain';
+import {
+  calcularCargaHoraria,
+  calcularPromedio,
+  obtenerIniciales,
+  obtenerMateriasAprobadas,
+  obtenerMateriasEnCurso,
+} from '../utils/academico';
 
 interface DashboardPageProps {
   alumno: Alumno;
@@ -34,33 +41,11 @@ function formatearTurno(turno: Turno): string {
 }
 
 export function DashboardPage({ alumno }: DashboardPageProps) {
-  // 1. Filtramos las inscripciones activas o regulares (materias en curso)
-  const materiasEnCurso = alumno.inscripciones.filter(
-    (inscripcion) => inscripcion.estado === 'ACTIVA' || inscripcion.estado === 'REGULAR'
-  );
-
-  // 2. Filtramos las materias aprobadas para los KPIs
-  const materiasAprobadas = alumno.inscripciones.filter(
-    (inscripcion) => inscripcion.estado === 'APROBADA'
-  );
-
-  // 3. Calculamos el promedio estimado con las materias aprobadas que tienen nota
-  const notasValidas = materiasAprobadas
-    .map((inscripcion) => inscripcion.notaFinal)
-    .filter((nota): nota is number => nota !== null);
-
-  const promedio =
-    notasValidas.length > 0
-      ? (notasValidas.reduce((acumulado, nota) => acumulado + nota, 0) / notasValidas.length).toFixed(2)
-      : '—';
-
-  // 4. Sumamos la carga horaria total de las materias en curso
-  const cargaHorariaActual = materiasEnCurso.reduce(
-    (total, inscripcion) => total + inscripcion.comision.materia.cargaHoraria,
-    0
-  );
-
-  const iniciales = `${alumno.nombre[0] ?? ''}${alumno.apellido[0] ?? ''}`.toUpperCase();
+  const materiasEnCurso = obtenerMateriasEnCurso(alumno.inscripciones);
+  const materiasAprobadas = obtenerMateriasAprobadas(alumno.inscripciones);
+  const promedio = calcularPromedio(alumno.inscripciones);
+  const cargaHorariaActual = calcularCargaHoraria(alumno.inscripciones);
+  const iniciales = obtenerIniciales(alumno.nombre, alumno.apellido);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">

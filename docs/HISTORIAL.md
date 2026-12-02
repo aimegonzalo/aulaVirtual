@@ -40,6 +40,18 @@ Este archivo funciona como registro vivo del proyecto para mantener contexto de 
      - Tabla de materias en curso (materia, comisión, período, turno, carga horaria, estado).
    - Conexión de rutas, sesión y tema claro/oscuro en `frontend/src/App.tsx`.
 
+### Sesión 2 — Configuración de Tests Unitarios (Estado Actual)
+
+1. **Entorno de testing en `frontend/`**
+   - Instalación de `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/jest-dom` y `@testing-library/user-event`.
+   - Configuración en `frontend/vitest.config.ts` y `frontend/src/test/setup.ts`.
+   - Agregado de scripts `test`, `test:watch` y `check` (`tsc -b && vitest run && vite build`) en `frontend/package.json`.
+2. **Tests unitarios implementados (21 tests en 4 archivos)**
+   - Extracción de cálculos académicos puros a `frontend/src/utils/academico.ts` (usados por `DashboardPage.tsx`) y cobertura en `frontend/src/utils/academico.test.ts`.
+   - Tests de `frontend/src/services/authService.test.ts` (`login`, `logout`, `getCurrentSession` y recuperación ante JSON corrupto).
+   - Tests de `frontend/src/pages/LoginPage.test.tsx` (validación, botón demo, visibilidad de contraseña, login exitoso y error).
+   - Tests de `frontend/src/App.test.tsx` (redirecciones según sesión y cierre de sesión).
+
 ---
 
 ## 3. Próximos Pasos (Pendientes)
