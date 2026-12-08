@@ -1,45 +1,175 @@
-import { DEMO_CREDENTIALS, MOCK_ALUMNO } from '../data/mockAlumno';
 import type { Alumno } from '../types/domain';
 
 const STORAGE_KEY = 'aula_virtual_alumno';
+const TOKEN_KEY = 'aula_virtual_token';
+const API_URL = 'http://localhost:3000/api';
 
-/**
- * Simula el inicio de sesión contra el backend.
- * Cuando agregues un servidor real, solo cambiás el cuerpo de esta función por un `fetch(...)`.
- *
- * `Promise<Alumno>` significa que esta función es asíncrona y, cuando termina bien, devuelve un `Alumno`.
- */
-export async function login(email: string, password: string): Promise<Alumno> {
-  const emailNormalizado = email.trim().toLowerCase();
-
-  // Simulamos una pequeña demora de red (300 ms) para ver el estado de carga en el botón
-  await new Promise((resolve) => setTimeout(resolve, 300));
-
-  if (
-    emailNormalizado !== DEMO_CREDENTIALS.email.toLowerCase() ||
-    password !== DEMO_CREDENTIALS.password
-  ) {
-    throw new Error('Email o contraseña incorrectos.');
-  }
-
-  // Guardamos el alumno en localStorage para que no se pierda la sesión al recargar la página
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(MOCK_ALUMNO));
-  return MOCK_ALUMNO;
+interface LoginResponse {
+  token: string;
+  usuario: Alumno;
 }
 
 /**
- * Cierra la sesión actual borrando los datos guardados en el navegador.
- * `void` significa que la función no devuelve ningún valor.
+ * Inicia sesión contra el backend real y guarda el token JWT + usuario en localStorage.
+ */
+export async function login(email: string, password: string): Promise<Alumno> {
+  const response = await fetch(`${API_URL}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+  });
+
+  const data = (await response.json()) as LoginResponse | { error?: string };
+
+  if (!response.ok) {
+    const mensaje = 'error' in data && data.error ? data.error : 'Email o contraseña incorrectos.';
+    throw new Error(mensaje);
+  }
+
+  const { token, usuario } = data as LoginResponse;
+  localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(usuario));
+  return usuario;
+}
+
+/**
+ * Registra un nuevo alumno en el backend y guarda el token JWT + usuario en localStorage.
+ */
+export async function register(email: string, password: string): Promise<Alumno> {
+  const response = await fetch(`${API_URL}/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+  });
+
+  const data = (await response.json()) as LoginResponse | { error?: string };
+
+  if (!response.ok) {
+    const mensaje = 'error' in data && data.error ? data.error : 'No se pudo completar el registro.';
+    throw new Error(mensaje);
+  }
+
+  const { token, usuario } = data as LoginResponse;
+  localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(usuario));
+  return usuario;
+}
+
+/**
+ * Obtiene los datos del dashboard del usuario autenticado desde el backend.
+ */
+export async function getDashboard(): Promise<Alumno> {
+  const token = getAuthToken();
+  if (!token) {
+    throw new Error('No hay sesión activa.');
+  }
+
+  const response = await fetch(`${API_URL}/dashboard`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  const data = (await response.json()) as Alumno | { error?: string };
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      logout();
+    }
+    const mensaje = 'error' in data && data.error ? data.error : 'No se pudo cargar el dashboard.';
+    throw new Error(mensaje);
+  }
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  return data as Alumno;
+}
+
+/**
+ * Envía los datos personales obligatorios del alumno (`nombre`, `apellido`, `dni`) al backend.
+ */
+export async function completarPerfil(datos: {
+  nombre: string;
+  apellido: string;
+  dni: string;
+}): Promise<Alumno> {
+  const token = getAuthToken();
+  if (!token) {
+    throw new Error('No hay sesión activa.');
+  }
+
+  const response = await fetch(`${API_URL}/usuarios/me`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(datos),
+  });
+
+  const data = (await response.json()) as Alumno | { error?: string };
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      logout();
+    }
+    const mensaje =
+      'error' in data && data.error ? data.error : 'No se pudieron guardar tus datos.';
+    throw new Error(mensaje);
+  }
+
+  const actual = getCurrentSession();
+  const actualizado: Alumno = {
+    ...(actual ?? {}),
+    ...(data as Alumno),
+    carreras: (data as Alumno).carreras ?? actual?.carreras ?? [],
+    inscripciones: (data as Alumno).inscripciones ?? actual?.inscripciones ?? [],
+  };
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(actualizado));
+  return actualizado;
+}
+
+/**
+ * Cierra la sesión actual borrando los datos y el token guardados en el navegador.
  */
 export function logout(): void {
+  localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(STORAGE_KEY);
 }
 
 /**
- * Lee si ya existe una sesión guardada en el navegador.
- * Devuelve un `Alumno` si hay sesión, o `null` si no hay nadie logueado.
+ * Devuelve el token JWT guardado en el navegador, o `null` si no hay sesión.
+ */
+export function getAuthToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+/**
+ * Lee la fecha de expiración (`exp`) de un JWT en milisegundos, o `null` si no se puede leer.
+ */
+export function getTokenExpirationMs(token: string): number | null {
+  try {
+    const payloadBase64 = token.split('.')[1];
+    if (!payloadBase64) return null;
+    const payload = JSON.parse(atob(payloadBase64)) as { exp?: number };
+    return typeof payload.exp === 'number' ? payload.exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Lee si ya existe una sesión guardada en el navegador y verifica que el token no haya expirado.
+ * Devuelve un `Alumno` si hay sesión válida, o `null` si no hay nadie logueado o expiró.
  */
 export function getCurrentSession(): Alumno | null {
+  const token = getAuthToken();
+  if (token) {
+    const expMs = getTokenExpirationMs(token);
+    if (expMs !== null && Date.now() >= expMs) {
+      logout();
+      return null;
+    }
+  }
+
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) {
     return null;

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Eye, EyeOff, GraduationCap, Lock, Mail } from 'lucide-react';
 import { DEMO_CREDENTIALS } from '../data/mockAlumno';
 import { login } from '../services/authService';
@@ -132,6 +133,13 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
             {cargando ? 'Ingresando...' : 'Iniciar sesión'}
           </button>
         </form>
+
+        <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
+          ¿No tenés cuenta?{' '}
+          <Link to="/register" className="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+            Registrate
+          </Link>
+        </p>
 
         {/* Caja de ayuda con credenciales demo */}
         <div className="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">

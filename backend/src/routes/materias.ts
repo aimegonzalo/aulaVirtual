@@ -1,6 +1,8 @@
-const router = require("express").Router();
-const validarId = require("../middlewares/validarId");
-const c = require("../controllers/materias");
+import { Router } from "express";
+import * as c from "../controllers/materias";
+import validarId from "../middlewares/validarId";
+
+const router = Router();
 
 router.route("/").get(c.listar).post(c.crear);
 
@@ -10,4 +12,4 @@ router
   .put(validarId("id"), c.actualizar)
   .delete(validarId("id"), c.eliminar);
 
-module.exports = router;
+export default router;

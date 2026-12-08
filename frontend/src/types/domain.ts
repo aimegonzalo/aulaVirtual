@@ -54,6 +54,7 @@ export interface Alumno {
   email: string;
   activo: boolean;
   dni: string;
+  perfilCompleto?: boolean;
   carreras: Carrera[];
   inscripciones: Inscripcion[];
 }

@@ -1,8 +1,9 @@
-const Materia = require("../models/Materia");
-const Carrera = require("../models/Carrera");
-const manejarError = require("../utils/manejarError");
+import { Request, Response } from "express";
+import Carrera from "../models/Carrera";
+import Materia from "../models/Materia";
+import manejarError from "../utils/manejarError";
 
-exports.crear = async (req, res) => {
+export async function crear(req: Request, res: Response) {
   try {
     const { nombre, cargaHoraria } = req.body;
     const materia = await Materia.create({ nombre, cargaHoraria });
@@ -10,17 +11,17 @@ exports.crear = async (req, res) => {
   } catch (error) {
     manejarError(error, res);
   }
-};
+}
 
-exports.listar = async (req, res) => {
+export async function listar(_req: Request, res: Response) {
   try {
     res.json(await Materia.find());
   } catch (error) {
     manejarError(error, res);
   }
-};
+}
 
-exports.obtener = async (req, res) => {
+export async function obtener(req: Request, res: Response) {
   try {
     const materia = await Materia.findById(req.params.id);
     if (!materia) return res.status(404).json({ error: "Materia no encontrada" });
@@ -28,9 +29,9 @@ exports.obtener = async (req, res) => {
   } catch (error) {
     manejarError(error, res);
   }
-};
+}
 
-exports.actualizar = async (req, res) => {
+export async function actualizar(req: Request, res: Response) {
   try {
     const { nombre, cargaHoraria } = req.body;
     const materia = await Materia.findByIdAndUpdate(
@@ -43,9 +44,9 @@ exports.actualizar = async (req, res) => {
   } catch (error) {
     manejarError(error, res);
   }
-};
+}
 
-exports.eliminar = async (req, res) => {
+export async function eliminar(req: Request, res: Response) {
   try {
     const materia = await Materia.findByIdAndDelete(req.params.id);
     if (!materia) return res.status(404).json({ error: "Materia no encontrada" });
@@ -55,4 +56,4 @@ exports.eliminar = async (req, res) => {
   } catch (error) {
     manejarError(error, res);
   }
-};
+}

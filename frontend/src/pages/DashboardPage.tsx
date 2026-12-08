@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Award, BookOpen, Clock, GraduationCap, IdCard, Mail } from 'lucide-react';
+import { getDashboard } from '../services/authService';
 import type { Alumno, EstadoInscripcion, Turno } from '../types/domain';
 import {
   calcularCargaHoraria,
@@ -41,11 +43,22 @@ function formatearTurno(turno: Turno): string {
 }
 
 export function DashboardPage({ alumno }: DashboardPageProps) {
-  const materiasEnCurso = obtenerMateriasEnCurso(alumno.inscripciones);
-  const materiasAprobadas = obtenerMateriasAprobadas(alumno.inscripciones);
-  const promedio = calcularPromedio(alumno.inscripciones);
-  const cargaHorariaActual = calcularCargaHoraria(alumno.inscripciones);
-  const iniciales = obtenerIniciales(alumno.nombre, alumno.apellido);
+  const [datosAlumno, setDatosAlumno] = useState<Alumno>(alumno);
+
+  useEffect(() => {
+    getDashboard()
+      .then((data) => setDatosAlumno(data))
+      .catch(() => {
+        // Si falla o no hay token en tests, mantiene los datos iniciales de props
+      });
+  }, []);
+
+  const inscripciones = datosAlumno.inscripciones ?? [];
+  const materiasEnCurso = obtenerMateriasEnCurso(inscripciones);
+  const materiasAprobadas = obtenerMateriasAprobadas(inscripciones);
+  const promedio = calcularPromedio(inscripciones);
+  const cargaHorariaActual = calcularCargaHoraria(inscripciones);
+  const iniciales = obtenerIniciales(datosAlumno.nombre || datosAlumno.email, datosAlumno.apellido || '');
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">

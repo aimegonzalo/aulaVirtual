@@ -1,26 +1,27 @@
-const mongoose = require("mongoose");
-const Carrera = require("../models/Carrera");
-const Materia = require("../models/Materia");
-const manejarError = require("../utils/manejarError");
+import { Request, Response } from "express";
+import mongoose from "mongoose";
+import Carrera from "../models/Carrera";
+import Materia from "../models/Materia";
+import manejarError from "../utils/manejarError";
 
-exports.crear = async (req, res) => {
+export async function crear(req: Request, res: Response) {
   try {
     const carrera = await Carrera.create({ nombre: req.body.nombre });
     res.status(201).json(carrera);
   } catch (error) {
     manejarError(error, res);
   }
-};
+}
 
-exports.listar = async (req, res) => {
+export async function listar(_req: Request, res: Response) {
   try {
     res.json(await Carrera.find().populate("materias"));
   } catch (error) {
     manejarError(error, res);
   }
-};
+}
 
-exports.obtener = async (req, res) => {
+export async function obtener(req: Request, res: Response) {
   try {
     const carrera = await Carrera.findById(req.params.id).populate("materias");
     if (!carrera) return res.status(404).json({ error: "Carrera no encontrada" });
@@ -28,9 +29,9 @@ exports.obtener = async (req, res) => {
   } catch (error) {
     manejarError(error, res);
   }
-};
+}
 
-exports.agregarMateria = async (req, res) => {
+export async function agregarMateria(req: Request, res: Response) {
   try {
     const { materiaId } = req.body;
     if (!mongoose.isValidObjectId(materiaId)) {
@@ -49,9 +50,9 @@ exports.agregarMateria = async (req, res) => {
   } catch (error) {
     manejarError(error, res);
   }
-};
+}
 
-exports.quitarMateria = async (req, res) => {
+export async function quitarMateria(req: Request, res: Response) {
   try {
     const carrera = await Carrera.findByIdAndUpdate(
       req.params.id,
@@ -63,9 +64,9 @@ exports.quitarMateria = async (req, res) => {
   } catch (error) {
     manejarError(error, res);
   }
-};
+}
 
-exports.eliminar = async (req, res) => {
+export async function eliminar(req: Request, res: Response) {
   try {
     const carrera = await Carrera.findByIdAndDelete(req.params.id);
     if (!carrera) return res.status(404).json({ error: "Carrera no encontrada" });
@@ -73,4 +74,4 @@ exports.eliminar = async (req, res) => {
   } catch (error) {
     manejarError(error, res);
   }
-};
+}

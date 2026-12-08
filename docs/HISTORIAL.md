@@ -8,14 +8,15 @@ Este archivo funciona como registro vivo del proyecto para mantener contexto de 
 
 - **Modelo base**: Diagrama UML en [aulaVirtual.uxf](../aulaVirtual.uxf) (`Alumno`, `Carrera`, `Materia`, `Comision`, `Inscripcion`, `Turno`, `EstadoInscripcion`).
 - **Estructura del repositorio**:
-  - `frontend/`: Aplicación web en **React + Vite + TypeScript + Tailwind CSS v4**.
-  - `backend/`: *(Pendiente)* Se agregará más adelante junto con la base de datos.
+  - `frontend/`: Aplicación web en **React 19 + Vite + TypeScript + Tailwind CSS v4**.
+  - `backend/`: API en **Node.js + Express 5 + TypeScript + Mongoose 9 (MongoDB)** con autenticación **JWT** y **bcryptjs**.
   - `docs/`: Documentación e historial del proyecto.
+  - `AGENTS.md` (raíz, `frontend/` y `backend/`) y `.agents/skills/`: Reglas y skills del proyecto para Antigravity.
 - **Convenciones de código (Frontend)**:
   - React simple con `useState` y paso de `props` desde `App.tsx` (sin `Context` ni hooks complejos).
-  - Rutas con `react-router-dom` (`/login` y `/dashboard`).
+  - Rutas con `react-router-dom` (`/login`, `/register`, `/completar-perfil` y `/dashboard`).
   - TypeScript básico (`type` e `interface` simples) comentado en español.
-  - Capa `src/services/` desacoplada para poder reemplazar los datos mock por llamadas reales (`fetch`) al backend sin reestructurar las pantallas.
+  - Capa `src/services/` desacoplada para comunicarse con la API del backend mediante `fetch` y token JWT.
 
 ---
 
@@ -52,10 +53,46 @@ Este archivo funciona como registro vivo del proyecto para mantener contexto de 
    - Tests de `frontend/src/pages/LoginPage.test.tsx` (validación, botón demo, visibilidad de contraseña, login exitoso y error).
    - Tests de `frontend/src/App.test.tsx` (redirecciones según sesión y cierre de sesión).
 
+### Sesión 3 — Estructura inicial de Backend y Configuración de Agentes/Skills (Estado Actual)
+
+1. **Base de `backend/`**
+   - Inicialización de servidor Express 5 + Mongoose 9 + `dotenv` en `backend/server.js`.
+   - Creación de conexión a MongoDB (`backend/src/config/db.js`), modelos (`Usuario.js`, `Carrera.js`, `Materia.js`), controladores y rutas (`/api/materias`, `/api/carreras`), middleware `validarId.js` y utilidad `manejarError.js`.
+2. **Reglas y Skills del proyecto**
+   - Organización de reglas jerárquicas en `AGENTS.md` (raíz), `frontend/AGENTS.md` y `backend/AGENTS.md`.
+   - Creación del skill vivo de testing en `.agents/skills/testing/SKILL.md` con referencias separadas para `frontend/` y `backend/`.
+
+### Sesión 4 — Tests Unitarios de Backend
+
+1. **Entorno de testing en `backend/`**
+   - Instalación de `vitest`, `supertest` y `@types/supertest`.
+   - Agregado de scripts `test`, `test:watch` y `check` (`tsc --noEmit && vitest run && tsc`) en `backend/package.json` y exclusión de `**/*.test.ts` en `backend/tsconfig.json`.
+2. **Tests unitarios implementados (24 tests en 7 archivos)**
+   - Middlewares y utilidades: `validarId.test.ts` (3 tests) y `manejarError.test.ts` (3 tests).
+   - Modelos Mongoose (`validateSync()`): `Materia.test.ts` (2 tests), `Carrera.test.ts` (2 tests) y `Usuario.test.ts` (2 tests).
+   - Rutas y controladores (`supertest` + mocks): `materias.test.ts` (6 tests) y `carreras.test.ts` (6 tests).
+
+### Sesión 5 — Migración a TypeScript, Autenticación JWT e Integración Front-Back (Estado Actual)
+
+1. **Migración de `backend/` a TypeScript y Seguridad**
+   - Conversión de `server.js` y `backend/src/**/*.js` a TypeScript (`server.ts`, `tsconfig.json`, `tsx`, scripts `dev`, `build`, `start`, `typecheck`).
+   - Instalación de `bcryptjs`, `jsonwebtoken`, `cors` y sus tipos (`@types/bcryptjs`, `@types/jsonwebtoken`, `@types/cors`).
+   - Creación del middleware `backend/src/middlewares/autenticar.ts` para validar tokens JWT.
+2. **Nuevos Endpoints en `backend/`**
+   - `auth`: `backend/src/controllers/auth.ts` y `backend/src/routes/auth.ts` (`/api/auth`).
+   - `dashboard`: `backend/src/routes/dashboard.ts` (`/api/dashboard`).
+   - `usuarios`: `backend/src/controllers/usuarios.ts` y `backend/src/routes/usuarios.ts` (`/api/usuarios`).
+   - Montaje de CORS y rutas en `backend/server.ts` (`/api/auth`, `/api/dashboard`, `/api/materias`, `/api/carreras`, `/api/usuarios`).
+3. **Integración en `frontend/` (Registro, Perfil y Sesión JWT)**
+   - Actualización de `frontend/src/types/domain.ts` y `frontend/src/services/authService.ts` para autenticar contra el backend real y gestionar el token JWT (incluyendo expiración automática de sesión en `frontend/src/App.tsx`).
+   - Creación de `frontend/src/pages/RegisterPage.tsx` (`/register`) y `frontend/src/pages/CompletarPerfilPage.tsx` (`/completar-perfil`).
+   - Actualización de `frontend/src/pages/LoginPage.tsx` y `frontend/src/pages/DashboardPage.tsx` para el flujo integrado con backend.
+
 ---
 
 ## 3. Próximos Pasos (Pendientes)
 
+- [x] Completar endpoints iniciales de autenticación, usuarios y dashboard en `backend/`.
+- [x] Conectar `frontend/src/services/authService.ts` con la API real del backend.
 - [ ] Definir e implementar funcionalidades adicionales del alumno (por ejemplo: inscripción a comisiones, baja de materias, historial académico completo).
-- [ ] Crear la carpeta `backend/` y definir el stack de servidor y base de datos.
-- [ ] Reemplazar la lógica mock de `frontend/src/services/` por peticiones reales a la API del backend.
+- [ ] Agregar y actualizar tests para las nuevas rutas/controladores del backend (`auth`, `dashboard`, `usuarios`, `autenticar`) y las nuevas pantallas del frontend (`RegisterPage`, `CompletarPerfilPage`).

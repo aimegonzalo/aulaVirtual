@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
+import { CompletarPerfilPage } from './pages/CompletarPerfilPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
-import { getCurrentSession, logout } from './services/authService';
+import { RegisterPage } from './pages/RegisterPage';
+import { getAuthToken, getCurrentSession, getTokenExpirationMs, logout } from './services/authService';
 import type { Alumno } from './types/domain';
 
 const THEME_STORAGE_KEY = 'aula_virtual_dark';
@@ -15,6 +17,15 @@ function aplicarTemaEnHtml(oscuro: boolean): void {
   } else {
     document.documentElement.classList.remove('dark');
   }
+}
+
+function necesitaCompletarPerfil(alumno: Alumno): boolean {
+  return (
+    alumno.perfilCompleto === false ||
+    !alumno.nombre?.trim() ||
+    !alumno.apellido?.trim() ||
+    !alumno.dni?.trim()
+  );
 }
 
 function App() {
@@ -40,6 +51,26 @@ function App() {
     setAlumnoLogueado(null);
   }
 
+  // Si hay sesión activa, programa el cierre automático cuando expire el token (2h)
+  useEffect(() => {
+    if (!alumnoLogueado) return;
+
+    const token = getAuthToken();
+    if (!token) return;
+
+    const expMs = getTokenExpirationMs(token);
+    if (expMs === null) return;
+
+    const msRestantes = expMs - Date.now();
+    if (msRestantes <= 0) {
+      handleLogout();
+      return;
+    }
+
+    const timer = setTimeout(handleLogout, msRestantes);
+    return () => clearTimeout(timer);
+  }, [alumnoLogueado]);
+
   return (
     <BrowserRouter>
       <Routes>
@@ -47,7 +78,10 @@ function App() {
           path="/login"
           element={
             alumnoLogueado ? (
-              <Navigate to="/dashboard" replace />
+              <Navigate
+                to={necesitaCompletarPerfil(alumnoLogueado) ? '/completar-perfil' : '/dashboard'}
+                replace
+              />
             ) : (
               <LoginPage onLoginSuccess={setAlumnoLogueado} />
             )
@@ -55,9 +89,44 @@ function App() {
         />
 
         <Route
-          path="/dashboard"
+          path="/register"
           element={
             alumnoLogueado ? (
+              <Navigate
+                to={necesitaCompletarPerfil(alumnoLogueado) ? '/completar-perfil' : '/dashboard'}
+                replace
+              />
+            ) : (
+              <RegisterPage onRegisterSuccess={setAlumnoLogueado} />
+            )
+          }
+        />
+
+        <Route
+          path="/completar-perfil"
+          element={
+            !alumnoLogueado ? (
+              <Navigate to="/login" replace />
+            ) : !necesitaCompletarPerfil(alumnoLogueado) ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <CompletarPerfilPage
+                alumno={alumnoLogueado}
+                onProfileCompleted={setAlumnoLogueado}
+                onLogout={handleLogout}
+              />
+            )
+          }
+        />
+
+        <Route
+          path="/dashboard"
+          element={
+            !alumnoLogueado ? (
+              <Navigate to="/login" replace />
+            ) : necesitaCompletarPerfil(alumnoLogueado) ? (
+              <Navigate to="/completar-perfil" replace />
+            ) : (
               <Layout
                 alumno={alumnoLogueado}
                 modoOscuro={modoOscuro}
@@ -66,8 +135,6 @@ function App() {
               >
                 <DashboardPage alumno={alumnoLogueado} />
               </Layout>
-            ) : (
-              <Navigate to="/login" replace />
             )
           }
         />
