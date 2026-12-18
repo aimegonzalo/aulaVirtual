@@ -35,6 +35,7 @@ export interface Comision {
   anio: number;
   cuatrimestre: number;
   cupoMaximo: number;
+  cuposDisponibles?: number;
   turno: Turno;
   materia: Materia;
 }

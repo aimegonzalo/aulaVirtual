@@ -39,11 +39,8 @@ export function InscripcionesPage() {
     setError('');
     setProcesandoId(comisionId);
     try {
-      const nueva = await inscribirse(comisionId);
-      setInscripciones((prev) => {
-        const sinAnterior = prev.filter((i) => i.id !== nueva.id);
-        return [...sinAnterior, nueva];
-      });
+      await inscribirse(comisionId);
+      await cargarDatos();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo realizar la inscripción.');
     } finally {
@@ -55,8 +52,8 @@ export function InscripcionesPage() {
     setError('');
     setProcesandoId(inscripcionId);
     try {
-      const actualizada = await darseDeBaja(inscripcionId);
-      setInscripciones((prev) => prev.map((i) => (i.id === actualizada.id ? actualizada : i)));
+      await darseDeBaja(inscripcionId);
+      await cargarDatos();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo dar de baja.');
     } finally {
@@ -96,6 +93,8 @@ export function InscripcionesPage() {
               (i) => String(i.comision.id) === String(comision.id)
             );
             const estaInscripto = inscripcion && inscripcion.estado !== 'BAJA';
+            const cuposDisponibles = comision.cuposDisponibles ?? comision.cupoMaximo;
+            const sinCupo = cuposDisponibles <= 0;
 
             return (
               <div
@@ -129,15 +128,16 @@ export function InscripcionesPage() {
                 </div>
 
                 <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-slate-800">
-                  {inscripcion ? (
-                    <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                      Estado: {inscripcion.estado}
-                    </span>
-                  ) : (
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                      Cupo máx: {comision.cupoMaximo}
-                    </span>
-                  )}
+                  <div className="space-y-0.5">
+                    {inscripcion && (
+                      <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                        Estado: {inscripcion.estado}
+                      </p>
+                    )}
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Cupos disponibles: {cuposDisponibles} / {comision.cupoMaximo}
+                    </p>
+                  </div>
 
                   {estaInscripto && inscripcion ? (
                     <button
@@ -151,11 +151,15 @@ export function InscripcionesPage() {
                   ) : (
                     <button
                       type="button"
-                      disabled={procesandoId === comision.id}
+                      disabled={sinCupo || procesandoId === comision.id}
                       onClick={() => handleInscribirse(comision.id)}
-                      className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+                      className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      {procesandoId === comision.id ? 'Inscribiendo...' : 'Inscribirme'}
+                      {sinCupo
+                        ? 'Sin cupo'
+                        : procesandoId === comision.id
+                          ? 'Inscribiendo...'
+                          : 'Inscribirme'}
                     </button>
                   )}
                 </div>

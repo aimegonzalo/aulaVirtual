@@ -88,6 +88,15 @@ Este archivo funciona como registro vivo del proyecto para mantener contexto de 
    - Creación de `frontend/src/pages/RegisterPage.tsx` (`/register`) y `frontend/src/pages/CompletarPerfilPage.tsx` (`/completar-perfil`).
    - Actualización de `frontend/src/pages/LoginPage.tsx` y `frontend/src/pages/DashboardPage.tsx` para el flujo integrado con backend.
 
+### Sesión 6 — Cobertura de Tests para Auth JWT, Comisiones, Inscripciones y Nuevas Vistas (Estado Actual)
+
+1. **Tests nuevos en `backend/` (27 tests nuevos; total 51 tests en 14 archivos)**
+   - `autenticar.test.ts` (4 tests) y `mapearAcademico.test.ts` (4 tests).
+   - `auth.test.ts` (5 tests), `usuarios.test.ts` (3 tests), `dashboard.test.ts` (3 tests), `comisiones.test.ts` (2 tests) e `inscripciones.test.ts` (6 tests).
+2. **Tests nuevos en `frontend/` (18 tests nuevos; total 40 tests en 10 archivos)**
+   - `academicoService.test.ts` (5 tests).
+   - `RegisterPage.test.tsx` (4 tests), `CompletarPerfilPage.test.tsx` (3 tests), `InscripcionesPage.test.tsx` (2 tests), `HistorialPage.test.tsx` (2 tests) y `PlanEstudiosPage.test.tsx` (2 tests).
+
 ---
 
 ## 3. Próximos Pasos (Pendientes)
@@ -95,4 +104,4 @@ Este archivo funciona como registro vivo del proyecto para mantener contexto de 
 - [x] Completar endpoints iniciales de autenticación, usuarios y dashboard en `backend/`.
 - [x] Conectar `frontend/src/services/authService.ts` con la API real del backend.
 - [ ] Definir e implementar funcionalidades adicionales del alumno (por ejemplo: inscripción a comisiones, baja de materias, historial académico completo).
-- [ ] Agregar y actualizar tests para las nuevas rutas/controladores del backend (`auth`, `dashboard`, `usuarios`, `autenticar`) y las nuevas pantallas del frontend (`RegisterPage`, `CompletarPerfilPage`).
+- [x] Agregar y actualizar tests para las nuevas rutas/controladores del backend (`auth`, `dashboard`, `usuarios`, `comisiones`, `inscripciones`, `autenticar`, `mapearAcademico`) y las nuevas pantallas/servicios del frontend (`RegisterPage`, `CompletarPerfilPage`, `InscripcionesPage`, `HistorialPage`, `PlanEstudiosPage`, `academicoService`).

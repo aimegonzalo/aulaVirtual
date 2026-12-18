@@ -8,6 +8,7 @@ const router = Router();
 // Va antes de "/:id" para que Express no interprete "me" como un id
 router.get("/me", autenticar, c.obtenerMe);
 router.put("/me", autenticar, c.actualizarMe);
+router.post("/me/carreras", autenticar, c.agregarMiCarrera);
 
 router.route("/").get(c.listar).post(c.crear);
 

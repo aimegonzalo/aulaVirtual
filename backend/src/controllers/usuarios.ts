@@ -1,6 +1,8 @@
 import bcrypt from "bcryptjs";
 import { Request, Response } from "express";
+import mongoose from "mongoose";
 import { AuthRequest } from "../middlewares/autenticar";
+import Carrera from "../models/Carrera";
 import Usuario from "../models/Usuario";
 import manejarError from "../utils/manejarError";
 
@@ -29,6 +31,33 @@ export async function actualizarMe(req: AuthRequest, res: Response) {
       { nombre, apellido, dni, perfilCompleto: true },
       { new: true, runValidators: true }
     ).select("-password");
+
+    if (!usuario) return res.status(404).json({ error: "Usuario no encontrado" });
+    res.json(usuario);
+  } catch (error) {
+    manejarError(error, res);
+  }
+}
+
+export async function agregarMiCarrera(req: AuthRequest, res: Response) {
+  try {
+    const { carreraId } = req.body;
+    if (!mongoose.isValidObjectId(carreraId)) {
+      return res.status(400).json({ error: "carreraId inválido" });
+    }
+
+    const carrera = await Carrera.findById(carreraId);
+    if (!carrera) {
+      return res.status(404).json({ error: "Carrera no encontrada" });
+    }
+
+    const usuario = await Usuario.findByIdAndUpdate(
+      req.userId,
+      { $addToSet: { carreras: carreraId } },
+      { new: true }
+    )
+      .select("-password")
+      .populate({ path: "carreras", populate: { path: "materias" } });
 
     if (!usuario) return res.status(404).json({ error: "Usuario no encontrado" });
     res.json(usuario);

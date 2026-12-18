@@ -1,4 +1,4 @@
-import type { Comision, EntityId, Inscripcion } from '../types/domain';
+import type { Carrera, Comision, EntityId, Inscripcion } from '../types/domain';
 import { getAuthToken } from './authService';
 
 const API_URL = 'http://localhost:3000/api';
@@ -48,5 +48,32 @@ export async function inscribirse(comisionId: EntityId): Promise<Inscripcion> {
 export async function darseDeBaja(inscripcionId: EntityId): Promise<Inscripcion> {
   return fetchConAuth<Inscripcion>(`/inscripciones/${inscripcionId}/baja`, {
     method: 'PATCH',
+  });
+}
+
+interface CarreraApi {
+  _id?: string;
+  id?: EntityId;
+  nombre: string;
+  materias?: Array<{ _id?: string; id?: EntityId; nombre: string; cargaHoraria: number }>;
+}
+
+export async function getCarreras(): Promise<Carrera[]> {
+  const lista = await fetchConAuth<CarreraApi[]>('/carreras');
+  return lista.map((c) => ({
+    id: c.id ?? c._id ?? '',
+    nombre: c.nombre,
+    materias: (c.materias ?? []).map((m) => ({
+      id: m.id ?? m._id ?? '',
+      nombre: m.nombre,
+      cargaHoraria: m.cargaHoraria,
+    })),
+  }));
+}
+
+export async function asignarMiCarrera(carreraId: EntityId): Promise<void> {
+  await fetchConAuth('/usuarios/me/carreras', {
+    method: 'POST',
+    body: JSON.stringify({ carreraId }),
   });
 }

@@ -20,7 +20,7 @@ export function mapearCarrera(c: DocConId) {
   };
 }
 
-export function mapearComision(c: DocConId) {
+export function mapearComision(c: DocConId, cuposDisponibles?: number) {
   const materia = c.materia && typeof c.materia === "object"
     ? mapearMateria(c.materia as DocConId)
     : { id: String(c.materia ?? ""), nombre: "", cargaHoraria: 0 };
@@ -31,6 +31,7 @@ export function mapearComision(c: DocConId) {
     anio: c.anio,
     cuatrimestre: c.cuatrimestre,
     cupoMaximo: c.cupoMaximo,
+    ...(typeof cuposDisponibles === "number" ? { cuposDisponibles } : {}),
     turno: c.turno,
     materia,
   };

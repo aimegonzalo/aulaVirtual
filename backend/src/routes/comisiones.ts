@@ -1,6 +1,7 @@
 import { Request, Response, Router } from "express";
 import mongoose from "mongoose";
 import Comision from "../models/Comision";
+import Inscripcion from "../models/Inscripcion";
 import Materia from "../models/Materia";
 import manejarError from "../utils/manejarError";
 import { mapearComision } from "../utils/mapearAcademico";
@@ -9,8 +10,23 @@ const router = Router();
 
 router.get("/", async (_req: Request, res: Response) => {
   try {
-    const comisiones = await Comision.find().populate("materia").lean();
-    res.json(comisiones.map((c) => mapearComision(c as unknown as { _id: unknown })));
+    const [comisiones, conteos] = await Promise.all([
+      Comision.find().populate("materia").lean(),
+      Inscripcion.aggregate<{ _id: mongoose.Types.ObjectId; total: number }>([
+        { $match: { estado: { $ne: "BAJA" } } },
+        { $group: { _id: "$comision", total: { $sum: 1 } } },
+      ]),
+    ]);
+
+    const ocupadosPorComision = new Map(conteos.map((c) => [String(c._id), c.total]));
+
+    res.json(
+      comisiones.map((c) => {
+        const ocupados = ocupadosPorComision.get(String(c._id)) ?? 0;
+        const disponibles = Math.max(0, Number(c.cupoMaximo) - ocupados);
+        return mapearComision(c as unknown as { _id: unknown }, disponibles);
+      })
+    );
   } catch (error) {
     manejarError(error, res);
   }
