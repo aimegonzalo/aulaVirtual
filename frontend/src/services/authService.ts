@@ -27,9 +27,15 @@ export async function login(email: string, password: string): Promise<Alumno> {
   }
 
   const { token, usuario } = data as LoginResponse;
+  const alumnoNormalizado: Alumno = {
+    ...usuario,
+    dni: usuario.dni ?? '',
+    carreras: usuario.carreras ?? [],
+    inscripciones: usuario.inscripciones ?? [],
+  };
   localStorage.setItem(TOKEN_KEY, token);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(usuario));
-  return usuario;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(alumnoNormalizado));
+  return alumnoNormalizado;
 }
 
 /**
@@ -50,9 +56,15 @@ export async function register(email: string, password: string): Promise<Alumno>
   }
 
   const { token, usuario } = data as LoginResponse;
+  const alumnoNormalizado: Alumno = {
+    ...usuario,
+    dni: usuario.dni ?? '',
+    carreras: usuario.carreras ?? [],
+    inscripciones: usuario.inscripciones ?? [],
+  };
   localStorage.setItem(TOKEN_KEY, token);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(usuario));
-  return usuario;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(alumnoNormalizado));
+  return alumnoNormalizado;
 }
 
 /**
@@ -125,6 +137,42 @@ export async function completarPerfil(datos: {
 
   localStorage.setItem(STORAGE_KEY, JSON.stringify(actualizado));
   return actualizado;
+}
+
+/**
+ * Obtiene los datos actuales del usuario autenticado desde `GET /api/usuarios/me`.
+ */
+export async function getMe(): Promise<Alumno> {
+  const token = getAuthToken();
+  if (!token) {
+    throw new Error('No hay sesión activa.');
+  }
+
+  const response = await fetch(`${API_URL}/usuarios/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  const data = (await response.json()) as Alumno | { error?: string };
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      logout();
+    }
+    const mensaje = 'error' in data && data.error ? data.error : 'No se pudo cargar tu perfil.';
+    throw new Error(mensaje);
+  }
+
+  const actual = getCurrentSession();
+  const perfil: Alumno = {
+    ...(actual ?? {}),
+    ...(data as Alumno),
+    dni: (data as Alumno).dni ?? '',
+    carreras: (data as Alumno).carreras ?? actual?.carreras ?? [],
+    inscripciones: (data as Alumno).inscripciones ?? actual?.inscripciones ?? [],
+  };
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(perfil));
+  return perfil;
 }
 
 /**

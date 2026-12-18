@@ -1,4 +1,4 @@
-import mongoose, { Schema } from "mongoose";
+import mongoose, { Schema, Types } from "mongoose";
 
 export interface IUsuario {
   nombre?: string;
@@ -9,6 +9,7 @@ export interface IUsuario {
   rol: "alumno" | "docente" | "admin";
   activo: boolean;
   perfilCompleto: boolean;
+  carreras: Types.ObjectId[];
 }
 
 const usuarioSchema = new Schema<IUsuario>(
@@ -25,6 +26,7 @@ const usuarioSchema = new Schema<IUsuario>(
     },
     activo: { type: Boolean, default: true },
     perfilCompleto: { type: Boolean, default: false },
+    carreras: [{ type: Schema.Types.ObjectId, ref: "Carrera" }],
   },
   { timestamps: true }
 );

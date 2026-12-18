@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { GraduationCap, LayoutDashboard, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { BookPlus, GraduationCap, LayoutDashboard, LogOut, Menu, Moon, Sun, User, X } from 'lucide-react';
 import type { Alumno } from '../types/domain';
 
 interface LayoutProps {
@@ -19,6 +20,7 @@ export function Layout({
 }: LayoutProps) {
   // Controla si el menú lateral está abierto en pantallas chicas (móvil)
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const location = useLocation();
 
   return (
     <div className="min-h-screen flex bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -59,17 +61,42 @@ export function Layout({
 
         {/* Navegación */}
         <nav className="flex-1 space-y-1 p-4">
-          <a
-            href="#dashboard"
-            onClick={(e) => {
-              e.preventDefault();
-              setMenuAbierto(false);
-            }}
-            className="flex items-center gap-3 rounded-lg bg-indigo-50 px-3 py-2.5 text-sm font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+          <Link
+            to="/dashboard"
+            onClick={() => setMenuAbierto(false)}
+            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+              location.pathname === '/dashboard'
+                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+            }`}
           >
             <LayoutDashboard className="h-4 w-4" />
             Dashboard
-          </a>
+          </Link>
+          <Link
+            to="/inscripciones"
+            onClick={() => setMenuAbierto(false)}
+            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+              location.pathname === '/inscripciones'
+                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+            }`}
+          >
+            <BookPlus className="h-4 w-4" />
+            Inscripciones
+          </Link>
+          <Link
+            to="/me"
+            onClick={() => setMenuAbierto(false)}
+            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+              location.pathname === '/me'
+                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+            }`}
+          >
+            <User className="h-4 w-4" />
+            Mi perfil
+          </Link>
         </nav>
 
         {/* Pie de la sidebar con datos breves y botón de salir */}

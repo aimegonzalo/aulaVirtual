@@ -72,27 +72,27 @@ export function DashboardPage({ alumno }: DashboardPageProps) {
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
-                  {alumno.nombre} {alumno.apellido}
+                  {datosAlumno.nombre} {datosAlumno.apellido}
                 </h1>
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                    alumno.activo
+                    datosAlumno.activo
                       ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                       : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
                   }`}
                 >
-                  {alumno.activo ? 'Alumno activo' : 'Inactivo'}
+                  {datosAlumno.activo ? 'Alumno activo' : 'Inactivo'}
                 </span>
               </div>
 
               <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600 dark:text-slate-400">
                 <span className="flex items-center gap-1.5">
                   <IdCard className="h-4 w-4 text-slate-400" />
-                  DNI {alumno.dni}
+                  DNI {datosAlumno.dni || 'Sin DNI'}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Mail className="h-4 w-4 text-slate-400" />
-                  {alumno.email}
+                  {datosAlumno.email}
                 </span>
               </div>
             </div>
@@ -104,15 +104,21 @@ export function DashboardPage({ alumno }: DashboardPageProps) {
               Carrera actual
             </span>
             <div className="mt-1.5 flex flex-wrap gap-2">
-              {alumno.carreras.map((carrera) => (
-                <span
-                  key={carrera.id}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-800 dark:bg-slate-800 dark:text-slate-200"
-                >
-                  <GraduationCap className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                  {carrera.nombre}
+              {(datosAlumno.carreras ?? []).length === 0 ? (
+                <span className="text-sm text-slate-500 dark:text-slate-400">
+                  Sin carreras asignadas todavía
                 </span>
-              ))}
+              ) : (
+                (datosAlumno.carreras ?? []).map((carrera) => (
+                  <span
+                    key={carrera.id}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-800 dark:bg-slate-800 dark:text-slate-200"
+                  >
+                    <GraduationCap className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                    {carrera.nombre}
+                  </span>
+                ))
+              )}
             </div>
           </div>
         </div>

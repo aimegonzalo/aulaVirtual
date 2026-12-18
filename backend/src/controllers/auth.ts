@@ -28,7 +28,15 @@ export async function register(req: Request, res: Response) {
     const token = jwt.sign({ id: usuario._id, rol: usuario.rol }, secret, { expiresIn: "2h" });
     const { password: _password, ...usuarioSinPassword } = usuario.toObject();
 
-    res.status(201).json({ token, usuario: usuarioSinPassword });
+    res.status(201).json({
+      token,
+      usuario: {
+        ...usuarioSinPassword,
+        dni: usuarioSinPassword.dni ?? "",
+        carreras: [],
+        inscripciones: [],
+      },
+    });
   } catch (error) {
     manejarError(error, res);
   }
@@ -59,7 +67,15 @@ export async function login(req: Request, res: Response) {
     const token = jwt.sign({ id: usuario._id, rol: usuario.rol }, secret, { expiresIn: "2h" });
     const { password: _password, ...usuarioSinPassword } = usuario.toObject();
 
-    res.json({ token, usuario: usuarioSinPassword });
+    res.json({
+      token,
+      usuario: {
+        ...usuarioSinPassword,
+        dni: usuarioSinPassword.dni ?? "",
+        carreras: [],
+        inscripciones: [],
+      },
+    });
   } catch (error) {
     manejarError(error, res);
   }

@@ -3,7 +3,9 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { CompletarPerfilPage } from './pages/CompletarPerfilPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { InscripcionesPage } from './pages/InscripcionesPage';
 import { LoginPage } from './pages/LoginPage';
+import { PerfilPage } from './pages/PerfilPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { getAuthToken, getCurrentSession, getTokenExpirationMs, logout } from './services/authService';
 import type { Alumno } from './types/domain';
@@ -134,6 +136,46 @@ function App() {
                 onLogout={handleLogout}
               >
                 <DashboardPage alumno={alumnoLogueado} />
+              </Layout>
+            )
+          }
+        />
+
+        <Route
+          path="/inscripciones"
+          element={
+            !alumnoLogueado ? (
+              <Navigate to="/login" replace />
+            ) : necesitaCompletarPerfil(alumnoLogueado) ? (
+              <Navigate to="/completar-perfil" replace />
+            ) : (
+              <Layout
+                alumno={alumnoLogueado}
+                modoOscuro={modoOscuro}
+                onToggleModoOscuro={handleToggleModoOscuro}
+                onLogout={handleLogout}
+              >
+                <InscripcionesPage />
+              </Layout>
+            )
+          }
+        />
+
+        <Route
+          path="/me"
+          element={
+            !alumnoLogueado ? (
+              <Navigate to="/login" replace />
+            ) : necesitaCompletarPerfil(alumnoLogueado) ? (
+              <Navigate to="/completar-perfil" replace />
+            ) : (
+              <Layout
+                alumno={alumnoLogueado}
+                modoOscuro={modoOscuro}
+                onToggleModoOscuro={handleToggleModoOscuro}
+                onLogout={handleLogout}
+              >
+                <PerfilPage alumno={alumnoLogueado} onProfileUpdated={setAlumnoLogueado} />
               </Layout>
             )
           }

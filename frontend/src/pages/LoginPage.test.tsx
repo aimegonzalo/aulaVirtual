@@ -1,15 +1,28 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEMO_CREDENTIALS, MOCK_ALUMNO } from '../data/mockAlumno';
 import { LoginPage } from './LoginPage';
 
+function renderLoginPage(onLoginSuccess = vi.fn()) {
+  return render(
+    <MemoryRouter>
+      <LoginPage onLoginSuccess={onLoginSuccess} />
+    </MemoryRouter>
+  );
+}
+
 describe('LoginPage', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('muestra error si se envía el formulario con campos vacíos', async () => {
     const user = userEvent.setup();
     const onLoginSuccess = vi.fn();
 
-    render(<LoginPage onLoginSuccess={onLoginSuccess} />);
+    renderLoginPage(onLoginSuccess);
 
     await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
@@ -19,7 +32,7 @@ describe('LoginPage', () => {
 
   it('completa los campos al hacer clic en "Completar automático"', async () => {
     const user = userEvent.setup();
-    render(<LoginPage onLoginSuccess={vi.fn()} />);
+    renderLoginPage();
 
     await user.click(screen.getByRole('button', { name: 'Completar automático' }));
 
@@ -29,7 +42,7 @@ describe('LoginPage', () => {
 
   it('alterna la visibilidad de la contraseña', async () => {
     const user = userEvent.setup();
-    render(<LoginPage onLoginSuccess={vi.fn()} />);
+    renderLoginPage();
 
     const passwordInput = screen.getByLabelText('Contraseña');
     expect(passwordInput).toHaveAttribute('type', 'password');
@@ -41,7 +54,13 @@ describe('LoginPage', () => {
   it('llama a onLoginSuccess cuando las credenciales son válidas', async () => {
     const user = userEvent.setup();
     const onLoginSuccess = vi.fn();
-    render(<LoginPage onLoginSuccess={onLoginSuccess} />);
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ token: 'token-demo', usuario: MOCK_ALUMNO }),
+    } as Response);
+
+    renderLoginPage(onLoginSuccess);
 
     await user.click(screen.getByRole('button', { name: 'Completar automático' }));
     await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
@@ -54,7 +73,13 @@ describe('LoginPage', () => {
   it('muestra el error cuando las credenciales son incorrectas', async () => {
     const user = userEvent.setup();
     const onLoginSuccess = vi.fn();
-    render(<LoginPage onLoginSuccess={onLoginSuccess} />);
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: async () => ({ error: 'Email o contraseña incorrectos.' }),
+    } as Response);
+
+    renderLoginPage(onLoginSuccess);
 
     await user.type(screen.getByLabelText('Email institucional'), 'mal@universidad.edu.ar');
     await user.type(screen.getByLabelText('Contraseña'), 'clave-erronea');
