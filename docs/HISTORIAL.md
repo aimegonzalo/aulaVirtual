@@ -14,7 +14,7 @@ Este archivo funciona como registro vivo del proyecto para mantener contexto de 
   - `AGENTS.md` (raíz, `frontend/` y `backend/`) y `.agents/skills/`: Reglas y skills del proyecto para Antigravity.
 - **Convenciones de código (Frontend)**:
   - React simple con `useState` y paso de `props` desde `App.tsx` (sin `Context` ni hooks complejos).
-  - Rutas con `react-router-dom` (`/login`, `/register`, `/completar-perfil` y `/dashboard`).
+  - Rutas con `react-router-dom` (`/login`, `/register`, `/completar-perfil`, `/dashboard`, `/inscripciones`, `/historial`, `/plan-estudios` y `/me`).
   - TypeScript básico (`type` e `interface` simples) comentado en español.
   - Capa `src/services/` desacoplada para comunicarse con la API del backend mediante `fetch` y token JWT.
 
@@ -72,7 +72,7 @@ Este archivo funciona como registro vivo del proyecto para mantener contexto de 
    - Modelos Mongoose (`validateSync()`): `Materia.test.ts` (2 tests), `Carrera.test.ts` (2 tests) y `Usuario.test.ts` (2 tests).
    - Rutas y controladores (`supertest` + mocks): `materias.test.ts` (6 tests) y `carreras.test.ts` (6 tests).
 
-### Sesión 5 — Migración a TypeScript, Autenticación JWT e Integración Front-Back (Estado Actual)
+### Sesión 5 — Migración a TypeScript, Autenticación JWT e Integración Front-Back
 
 1. **Migración de `backend/` a TypeScript y Seguridad**
    - Conversión de `server.js` y `backend/src/**/*.js` a TypeScript (`server.ts`, `tsconfig.json`, `tsx`, scripts `dev`, `build`, `start`, `typecheck`).
@@ -88,7 +88,20 @@ Este archivo funciona como registro vivo del proyecto para mantener contexto de 
    - Creación de `frontend/src/pages/RegisterPage.tsx` (`/register`) y `frontend/src/pages/CompletarPerfilPage.tsx` (`/completar-perfil`).
    - Actualización de `frontend/src/pages/LoginPage.tsx` y `frontend/src/pages/DashboardPage.tsx` para el flujo integrado con backend.
 
-### Sesión 6 — Cobertura de Tests para Auth JWT, Comisiones, Inscripciones y Nuevas Vistas (Estado Actual)
+### Sesión 6 — Secciones del Alumno: Perfil (`/me`), Inscripciones, Historial Académico, Plan de Estudios y Cupos
+
+1. **Nuevos modelos, utilidades y endpoints en `backend/`**
+   - Creación de modelos `backend/src/models/Comision.ts` e `backend/src/models/Inscripcion.ts`, y utilidad `backend/src/utils/mapearAcademico.ts`.
+   - Creación de rutas `backend/src/routes/comisiones.ts` (`/api/comisiones`, con cálculo de cupos en tiempo real) y `backend/src/routes/inscripciones.ts` (`/api/inscripciones`, alta y baja de inscripciones).
+   - Actualización de `backend/src/routes/dashboard.ts`, `backend/src/controllers/usuarios.ts` / `routes/usuarios.ts`, `controllers/auth.ts` y montaje en `backend/server.ts`.
+2. **Nuevas vistas y servicios en `frontend/`**
+   - Creación de `frontend/src/services/academicoService.ts` para consumir dashboard, comisiones, inscripciones, historial y plan de estudios.
+   - Creación de `frontend/src/pages/PerfilPage.tsx` (`/me`), `frontend/src/pages/InscripcionesPage.tsx` (`/inscripciones`), `frontend/src/pages/HistorialPage.tsx` (`/historial`) y `frontend/src/pages/PlanEstudiosPage.tsx` (`/plan-estudios`).
+   - Actualización de `frontend/src/App.tsx`, `frontend/src/components/Layout.tsx`, `frontend/src/pages/DashboardPage.tsx`, `frontend/src/services/authService.ts` y `frontend/src/types/domain.ts`.
+3. **Documentación**
+   - Actualización completa de `README.md` con la guía y arquitectura del proyecto.
+
+### Sesión 7 — Cobertura de Tests para Auth JWT, Comisiones, Inscripciones y Nuevas Vistas (Estado Actual)
 
 1. **Tests nuevos en `backend/` (27 tests nuevos; total 51 tests en 14 archivos)**
    - `autenticar.test.ts` (4 tests) y `mapearAcademico.test.ts` (4 tests).
@@ -103,5 +116,6 @@ Este archivo funciona como registro vivo del proyecto para mantener contexto de 
 
 - [x] Completar endpoints iniciales de autenticación, usuarios y dashboard en `backend/`.
 - [x] Conectar `frontend/src/services/authService.ts` con la API real del backend.
-- [ ] Definir e implementar funcionalidades adicionales del alumno (por ejemplo: inscripción a comisiones, baja de materias, historial académico completo).
+- [x] Definir e implementar funcionalidades iniciales del alumno (perfil `/me`, inscripción y baja en comisiones con cupos en tiempo real, historial académico y plan de estudios).
 - [x] Agregar y actualizar tests para las nuevas rutas/controladores del backend (`auth`, `dashboard`, `usuarios`, `comisiones`, `inscripciones`, `autenticar`, `mapearAcademico`) y las nuevas pantallas/servicios del frontend (`RegisterPage`, `CompletarPerfilPage`, `InscripcionesPage`, `HistorialPage`, `PlanEstudiosPage`, `academicoService`).
+- [ ] Implementar vistas y endpoints para los roles **Docente** y **Administrador** (y futuras funcionalidades de materiales/entregas).

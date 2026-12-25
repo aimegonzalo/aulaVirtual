@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, BookPlus, GraduationCap, History, LayoutDashboard, LogOut, Menu, Moon, Sun, User, X } from 'lucide-react';
+import { BookOpen, BookPlus, FileText, GraduationCap, History, LayoutDashboard, LogOut, Menu, Moon, Shield, Sun, User, X } from 'lucide-react';
 import type { Alumno } from '../types/domain';
 
 interface LayoutProps {
@@ -46,7 +46,13 @@ export function Layout({
             </div>
             <div>
               <p className="text-sm font-bold leading-tight">Aula Virtual</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Portal del Alumno</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {alumno.rol === 'admin'
+                  ? 'Portal de Administración'
+                  : alumno.rol === 'docente'
+                    ? 'Portal del Docente'
+                    : 'Portal del Alumno'}
+              </p>
             </div>
           </div>
           <button
@@ -61,54 +67,96 @@ export function Layout({
 
         {/* Navegación */}
         <nav className="flex-1 space-y-1 p-4">
-          <Link
-            to="/dashboard"
-            onClick={() => setMenuAbierto(false)}
-            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
-              location.pathname === '/dashboard'
-                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-            }`}
-          >
-            <LayoutDashboard className="h-4 w-4" />
-            Dashboard
-          </Link>
-          <Link
-            to="/inscripciones"
-            onClick={() => setMenuAbierto(false)}
-            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
-              location.pathname === '/inscripciones'
-                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-            }`}
-          >
-            <BookPlus className="h-4 w-4" />
-            Inscripciones
-          </Link>
-          <Link
-            to="/historial"
-            onClick={() => setMenuAbierto(false)}
-            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
-              location.pathname === '/historial'
-                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-            }`}
-          >
-            <History className="h-4 w-4" />
-            Historial
-          </Link>
-          <Link
-            to="/plan-estudios"
-            onClick={() => setMenuAbierto(false)}
-            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
-              location.pathname === '/plan-estudios'
-                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-            }`}
-          >
-            <BookOpen className="h-4 w-4" />
-            Plan de estudios
-          </Link>
+          {alumno.rol === 'admin' ? (
+            <Link
+              to="/admin"
+              onClick={() => setMenuAbierto(false)}
+              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+                location.pathname === '/admin'
+                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+              }`}
+            >
+              <Shield className="h-4 w-4" />
+              Administración
+            </Link>
+          ) : alumno.rol === 'docente' ? (
+            <Link
+              to="/docente"
+              onClick={() => setMenuAbierto(false)}
+              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+                location.pathname === '/docente'
+                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+              }`}
+            >
+              <BookOpen className="h-4 w-4" />
+              Mis comisiones
+            </Link>
+          ) : (
+            <>
+              <Link
+                to="/dashboard"
+                onClick={() => setMenuAbierto(false)}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+                  location.pathname === '/dashboard'
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                }`}
+              >
+                <LayoutDashboard className="h-4 w-4" />
+                Dashboard
+              </Link>
+              <Link
+                to="/inscripciones"
+                onClick={() => setMenuAbierto(false)}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+                  location.pathname === '/inscripciones'
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                }`}
+              >
+                <BookPlus className="h-4 w-4" />
+                Inscripciones
+              </Link>
+              <Link
+                to="/historial"
+                onClick={() => setMenuAbierto(false)}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+                  location.pathname === '/historial'
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                }`}
+              >
+                <History className="h-4 w-4" />
+                Historial
+              </Link>
+              <Link
+                to="/plan-estudios"
+                onClick={() => setMenuAbierto(false)}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+                  location.pathname === '/plan-estudios'
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                }`}
+              >
+                <BookOpen className="h-4 w-4" />
+                Plan de estudios
+              </Link>
+              <Link
+                to="/materiales"
+                onClick={() => setMenuAbierto(false)}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+                  location.pathname === '/materiales'
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                }`}
+              >
+                <FileText className="h-4 w-4" />
+                Materiales
+              </Link>
+            </>
+          )}
           <Link
             to="/me"
             onClick={() => setMenuAbierto(false)}

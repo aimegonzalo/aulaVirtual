@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
+import { AdminPage } from './pages/AdminPage';
 import { CompletarPerfilPage } from './pages/CompletarPerfilPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { DocenteComisionesPage } from './pages/DocenteComisionesPage';
 import { HistorialPage } from './pages/HistorialPage';
 import { InscripcionesPage } from './pages/InscripcionesPage';
 import { LoginPage } from './pages/LoginPage';
+import { MaterialesPage } from './pages/MaterialesPage';
 import { PerfilPage } from './pages/PerfilPage';
 import { PlanEstudiosPage } from './pages/PlanEstudiosPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -30,6 +33,12 @@ function necesitaCompletarPerfil(alumno: Alumno): boolean {
     !alumno.apellido?.trim() ||
     !alumno.dni?.trim()
   );
+}
+
+function rutaInicial(alumno: Alumno): string {
+  if (necesitaCompletarPerfil(alumno)) return '/completar-perfil';
+  if (alumno.rol === 'admin') return '/admin';
+  return alumno.rol === 'docente' ? '/docente' : '/dashboard';
 }
 
 function App() {
@@ -82,10 +91,7 @@ function App() {
           path="/login"
           element={
             alumnoLogueado ? (
-              <Navigate
-                to={necesitaCompletarPerfil(alumnoLogueado) ? '/completar-perfil' : '/dashboard'}
-                replace
-              />
+              <Navigate to={rutaInicial(alumnoLogueado)} replace />
             ) : (
               <LoginPage onLoginSuccess={setAlumnoLogueado} />
             )
@@ -96,10 +102,7 @@ function App() {
           path="/register"
           element={
             alumnoLogueado ? (
-              <Navigate
-                to={necesitaCompletarPerfil(alumnoLogueado) ? '/completar-perfil' : '/dashboard'}
-                replace
-              />
+              <Navigate to={rutaInicial(alumnoLogueado)} replace />
             ) : (
               <RegisterPage onRegisterSuccess={setAlumnoLogueado} />
             )
@@ -204,6 +207,26 @@ function App() {
         />
 
         <Route
+          path="/materiales"
+          element={
+            !alumnoLogueado ? (
+              <Navigate to="/login" replace />
+            ) : necesitaCompletarPerfil(alumnoLogueado) ? (
+              <Navigate to="/completar-perfil" replace />
+            ) : (
+              <Layout
+                alumno={alumnoLogueado}
+                modoOscuro={modoOscuro}
+                onToggleModoOscuro={handleToggleModoOscuro}
+                onLogout={handleLogout}
+              >
+                <MaterialesPage />
+              </Layout>
+            )
+          }
+        />
+
+        <Route
           path="/me"
           element={
             !alumnoLogueado ? (
@@ -218,6 +241,46 @@ function App() {
                 onLogout={handleLogout}
               >
                 <PerfilPage alumno={alumnoLogueado} onProfileUpdated={setAlumnoLogueado} />
+              </Layout>
+            )
+          }
+        />
+
+        <Route
+          path="/docente"
+          element={
+            !alumnoLogueado ? (
+              <Navigate to="/login" replace />
+            ) : necesitaCompletarPerfil(alumnoLogueado) ? (
+              <Navigate to="/completar-perfil" replace />
+            ) : (
+              <Layout
+                alumno={alumnoLogueado}
+                modoOscuro={modoOscuro}
+                onToggleModoOscuro={handleToggleModoOscuro}
+                onLogout={handleLogout}
+              >
+                <DocenteComisionesPage />
+              </Layout>
+            )
+          }
+        />
+
+        <Route
+          path="/admin"
+          element={
+            !alumnoLogueado ? (
+              <Navigate to="/login" replace />
+            ) : necesitaCompletarPerfil(alumnoLogueado) ? (
+              <Navigate to="/completar-perfil" replace />
+            ) : (
+              <Layout
+                alumno={alumnoLogueado}
+                modoOscuro={modoOscuro}
+                onToggleModoOscuro={handleToggleModoOscuro}
+                onLogout={handleLogout}
+              >
+                <AdminPage />
               </Layout>
             )
           }

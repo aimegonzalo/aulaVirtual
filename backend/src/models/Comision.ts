@@ -9,6 +9,7 @@ export interface IComision {
   cupoMaximo: number;
   turno: Turno;
   materia: Types.ObjectId;
+  docente?: Types.ObjectId | null;
 }
 
 const comisionSchema = new Schema<IComision>(
@@ -23,6 +24,7 @@ const comisionSchema = new Schema<IComision>(
       enum: ["MAÑANA", "TARDE", "NOCHE"],
     },
     materia: { type: Schema.Types.ObjectId, ref: "Materia", required: true },
+    docente: { type: Schema.Types.ObjectId, ref: "Usuario", default: null },
   },
   { timestamps: true }
 );

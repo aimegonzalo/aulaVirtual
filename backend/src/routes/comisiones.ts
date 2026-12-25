@@ -34,9 +34,12 @@ router.get("/", async (_req: Request, res: Response) => {
 
 router.post("/", async (req: Request, res: Response) => {
   try {
-    const { codigo, anio, cuatrimestre, cupoMaximo, turno, materia } = req.body;
+    const { codigo, anio, cuatrimestre, cupoMaximo, turno, materia, docente } = req.body;
     if (!mongoose.isValidObjectId(materia)) {
       return res.status(400).json({ error: "materia inválida" });
+    }
+    if (docente && !mongoose.isValidObjectId(docente)) {
+      return res.status(400).json({ error: "docente inválido" });
     }
     const existeMateria = await Materia.findById(materia);
     if (!existeMateria) {
@@ -50,6 +53,7 @@ router.post("/", async (req: Request, res: Response) => {
       cupoMaximo,
       turno,
       materia,
+      ...(docente ? { docente } : {}),
     });
     const comision = await Comision.findById(creada._id).populate("materia").lean();
     res.status(201).json(mapearComision(comision as unknown as { _id: unknown }));

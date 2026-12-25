@@ -13,6 +13,8 @@ export type Turno = 'MAÑANA' | 'TARDE' | 'NOCHE';
 export type EstadoInscripcion = 'ACTIVA' | 'REGULAR' | 'APROBADA' | 'LIBRE' | 'BAJA';
 
 export type EntityId = string | number;
+export type RolUsuario = 'alumno' | 'docente' | 'admin';
+export type TipoMaterial = 'PDF' | 'LINK' | 'VIDEO' | 'PRESENTACION';
 
 /** Representa una materia del plan de estudios */
 export interface Materia {
@@ -57,7 +59,33 @@ export interface Alumno {
   email: string;
   activo: boolean;
   dni: string;
+  rol?: RolUsuario;
   perfilCompleto?: boolean;
   carreras: Carrera[];
   inscripciones: Inscripcion[];
+}
+
+/** Material de estudio publicado en una comisión */
+export interface Material {
+  id: EntityId;
+  titulo: string;
+  descripcion: string;
+  urlRecurso: string;
+  fechaPublicacion: string;
+  tipo: TipoMaterial;
+}
+
+/** Inscripción vista desde el portal del docente para calificar */
+export interface InscripcionDocente {
+  id: EntityId;
+  fechaInscripcion: string;
+  notaFinal: number | null;
+  estado: EstadoInscripcion;
+  alumno: {
+    id: EntityId;
+    nombre: string;
+    apellido: string;
+    email: string;
+    dni: string;
+  };
 }
